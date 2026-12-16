@@ -1,0 +1,98 @@
+plugins {
+	// No Kotlin here: Loom only renames the Kotlin metadata inside Cobblemon when this plugin is present.
+	id 'org.jetbrains.kotlin.jvm' version '2.4.21'
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+def packJar = { String prefix ->
+	def found = file(project.pack_mods).listFiles().findAll { it.name.startsWith(prefix) && it.name.endsWith('.jar') }
+	if (found.size() != 1) throw new GradleException("Expected one ${prefix}*.jar in ${project.pack_mods}, found ${found*.name}")
+	files(found[0])
+}
+
+sourceSets {
+	gametest {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+def nestedJars = { String prefix ->
+	def target = file("build/nested/${prefix}")
+	if (!target.exists()) copy {
+		from(zipTree(packJar(prefix).singleFile)) { include 'META-INF/jar*/**/*.jar'; eachFile { it.path = it.name } }
+		includeEmptyDirs = false
+		into target
+	}
+	target
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+	modImplementation packJar('fabric-language-kotlin-')
+	modImplementation packJar('Cobblemon-fabric-')
+	modImplementation packJar('rctmod-fabric-')
+	modImplementation packJar('rctapi-fabric-')
+	modImplementation packJar('architectury-')
+	modImplementation packJar('ForgeConfigAPIPort-')
+	modCompileOnly packJar('modmenu-')
+	modCompileOnly packJar('cloth-config-')
+
+	// Loom leaves out the libraries packed inside local jars; the test server needs them.
+	['fabric-language-kotlin-', 'Cobblemon-fabric-', 'rctmod-fabric-', 'ForgeConfigAPIPort-'].each { prefix ->
+		gametestRuntimeOnly fileTree(nestedJars(prefix)) { include '*.jar'; exclude 'fabric-*' }
+	}
+}
+
+loom {
+	runs {
+		gametest {
+			server()
+			name = 'Spawn test'
+			source sourceSets.gametest
+			vmArg '-Dfabric-api.gametest'
+			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest.xml"
+			runDir = 'run/gametest'
+		}
+	}
+}
+
+processResources {
+	inputs.property "version", project.version
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = "UTF-8"
+	it.options.release = 21
+}
+
+// The test world gets the pack's own spawns and trainers. Only those: its world generation needs all of the pack's mods.
+tasks.register('packData', Sync) {
+	def packs = fileTree(file(project.pack_mods).parentFile.toPath().resolve('datapacks').toFile()) {
+		include 'COBBLEVERSE-DP-*.zip', 'COBBLEVERSE-RCT-DP-*.zip'
+	}
+	packs.files.each { zip ->
+		from(zipTree(zip)) {
+			include 'pack.mcmeta', 'data/cobblemon/spawn_pool_world/**', 'data/rctmod/**'
+			into zip.name - '.zip'
+		}
+	}
+	into 'run/gametest/world/datapacks'
+}
+tasks.named('runGametest') { dependsOn 'packData' }
+tasks.named('runGametest') {
+	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}

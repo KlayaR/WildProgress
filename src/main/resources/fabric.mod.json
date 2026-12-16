@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "wildprogress",
+  "version": "${version}",
+  "name": "Wild Progress",
+  "description": "Wild Pokémon follow your gym progress: level limit, current and previous region first, later generations more common with every win.",
+  "authors": ["Klayar"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/wildprogress/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.klayar.wildprogress.WildProgress"],
+    "modmenu": ["com.klayar.wildprogress.client.ModMenuEntry"]
+  },
+  "mixins": ["wildprogress.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.17.2",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "cobblemon": ">=1.8.0",
+    "rctmod": ">=0.19.0-beta"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}

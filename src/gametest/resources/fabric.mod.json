@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "wildprogress-test",
+  "version": "1.0.0",
+  "entrypoints": { "fabric-gametest": ["com.klayar.wildprogress.test.SpawnTest"] },
+  "depends": { "wildprogress": "*" }
+}
