@@ -96,3 +96,7 @@ tasks.named('runGametest') { dependsOn 'packData' }
 tasks.named('runGametest') {
 	javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+
+jar {
+	from "LICENSE"
+}

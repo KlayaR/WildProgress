@@ -5,7 +5,7 @@
   "name": "Wild Progress",
   "description": "Wild Pokémon follow your gym progress: level limit, current and previous region first, later generations more common with every win.",
   "authors": ["Klayar"],
-  "license": "All-Rights-Reserved",
+  "license": "MIT",
   "icon": "assets/wildprogress/icon.png",
   "environment": "*",
   "entrypoints": {

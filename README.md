@@ -35,3 +35,6 @@ Run with JDK 25; `pack_mods` in `gradle.properties` points at the pack's `mods` 
 `ProgressInfluence` is a Cobblemon spawning influence, one per player. Each spawn pass rolls whether it is for
 regions reached, regions ahead or generations 5 to 9, because weights alone would let them take over in biomes full of them. Two small mixins limit the
 level a herd rolls. Cobblemon 1.8.4 has its own level-by-party step, but overwrites the result with the species' range.
+
+## License
+MIT, see `LICENSE`.

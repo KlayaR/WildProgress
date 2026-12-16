@@ -36,8 +36,11 @@ The pack already has a great structure: four regions, a level cap for each gym, 
 
 ## Status
 
-Version 0.3.0, an early version. Automated tests run thousands of spawns on a test server with the pack's spawn and trainer data, at several stages from the first steps in Kanto to the end of Sinnoh. No Pokémon appeared above the level limit, and regions ahead stayed at a few percent. Those tests cover plains only, without the rest of the pack's mods, and it still needs real play time.
+Version 0.3.1, an early version. Automated tests run thousands of spawns on a test server with the pack's spawn and trainer data, at several stages from the first steps in Kanto to the end of Sinnoh. No Pokémon appeared above the level limit, and regions ahead stayed at a few percent. Those tests cover plains only, without the rest of the pack's mods, and it still needs real play time.
 
 ## Requirements
 
 Minecraft 1.21.1, Fabric, Cobblemon 1.8+, Radical Cobblemon Trainers 0.19+. All of them are already in COBBLEVERSE.
+
+## License
+MIT, see `LICENSE`.
